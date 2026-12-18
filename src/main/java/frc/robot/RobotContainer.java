@@ -6,18 +6,18 @@ package frc.robot;
 
 import frc.WarlordsLib.WL_CommandXboxController;
 // import frc.robot.commands.AutoCommandBuilder;
-import frc.robot.commands.ClimbCommandBuilder;
+// import frc.robot.commands.ClimbCommandBuilder;
 // import frc.robot.commands.DriveCommandBuilder;
 import frc.robot.commands.DriveWithController;
 import frc.robot.commands.NoteHandlingCommandBuilder;
-import frc.robot.subsystems.Climb.Climber;
+// import frc.robot.subsystems.Climb.Climber;
 import frc.robot.subsystems.NoteHandling.GeneralRoller;
 import frc.robot.subsystems.NoteHandling.Intake;
 import frc.robot.subsystems.NoteHandling.Pivot;
 import frc.robot.subsystems.NoteHandling.Shooter;
 // import frc.robot.subsystems.NoteHandling.Pivot.PivotStates;
-import frc.robot.subsystems.Vision.PoseEstimation;
 import frc.robot.subsystems.drive.Drivetrain;
+import frc.robot.subsystems.drive.PoseEstimation;
 import edu.wpi.first.networktables.GenericEntry;
 // import edu.wpi.first.wpilibj.GenericHID.RumbleType;
 import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
@@ -48,7 +48,7 @@ public class RobotContainer {
   private final WL_CommandXboxController m_operator = new WL_CommandXboxController(kOperatorPort);
 
   private final Drivetrain m_drivetrain = new Drivetrain();
-  PoseEstimation m_poseEstimation = new PoseEstimation(m_drivetrain::getYawMod, m_drivetrain::getModulePositions, m_drivetrain::getChassisSpeeds, m_driver, m_operator, m_drivetrain);
+  PoseEstimation m_poseEstimation = new PoseEstimation(m_drivetrain::getYawMod, m_drivetrain::getModulePositions, m_drivetrain::getChassisSpeeds);
   private final Intake m_intake = new Intake();
   private final GeneralRoller m_indexer = new GeneralRoller(kIndexerPort, true);
   private final GeneralRoller m_feeder = new GeneralRoller(kFeederPort, true);
@@ -81,7 +81,6 @@ public class RobotContainer {
     // NamedCommands.registerCommand("KickOutAuto", NoteHandlingCommandBuilder.kickOutAuto(m_intake, m_indexer, m_feeder));
     // NamedCommands.registerCommand("Intake", NoteHandlingCommandBuilder.intakeAuto(m_intake, m_indexer, m_feeder));
     // NamedCommands.registerCommand("ScoreInAmp", NoteHandlingCommandBuilder.autoAmp(m_drivetrain, m_pivot, m_shooter, m_feeder, m_indexer, m_poseEstimation));
-    // NamedCommands.registerCommand("SetupGyro", NoteHandlingCommandBuilder.autoSetGyro(m_drivetrain, m_poseEstimation));
 
     // m_autoChooser = AutoBuilder.buildAutoChooser();
 
@@ -117,13 +116,7 @@ public class RobotContainer {
           m_poseEstimation::getAngleToAmp,
           () -> m_operator.x().getAsBoolean(),
           m_poseEstimation::getAngleToAmp,
-          () -> m_driver.rightBumper().getAsBoolean(),
-          m_poseEstimation::getNoteDetected,
-          m_poseEstimation::getNoteAngle,
-          m_poseEstimation::getNoteSetpoint,
-          m_drivetrain, m_poseEstimation));
-
-    //m_poseEstimation.setDefaultCommand(NoteHandlingCommandBuilder.noteHaptics(m_driver, m_poseEstimation));
+          m_drivetrain));
 
     m_driver.x().onTrue(new InstantCommand(m_drivetrain::zeroGyro)
                .alongWith(new InstantCommand(m_drivetrain::resetToAbsolute)));

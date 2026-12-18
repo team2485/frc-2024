@@ -12,7 +12,6 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 // import edu.wpi.first.wpilibj2.command.PIDCommand;
 import frc.robot.Constants.Swerve;
-import frc.robot.subsystems.Vision.PoseEstimation;
 import frc.robot.subsystems.drive.Drivetrain;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.PIDController;
@@ -36,10 +35,6 @@ public class DriveWithController extends Command {
   private final BooleanSupplier m_aimingAtSpeaker;
   private final DoubleSupplier m_speakerAngle;
   private final BooleanSupplier m_aimingAtAmp;
-  private final BooleanSupplier m_aimingAtNote;
-  private final BooleanSupplier m_noteExists;
-  private final DoubleSupplier m_angleToNote;
-  private final DoubleSupplier m_angleToNoteSetpoint;
   // private final DoubleSupplier m_ampAngle;
   private final Drivetrain m_drivetrain;
   // private final DoubleSupplier m_passAngle;
@@ -47,7 +42,6 @@ public class DriveWithController extends Command {
   private final PIDController rotationOverrideController = new PIDController(.1*.9, 0.008, .015*.75);
   //.175, 0, .01
   // private final PIDController xOverrideController = new PIDController(5, 0, 0);
-  // private final PoseEstimation mPoseEstimation;
 
   public DriveWithController(
       DoubleSupplier xSpeedSupplier,
@@ -60,12 +54,7 @@ public class DriveWithController extends Command {
       DoubleSupplier ampAngle,
       BooleanSupplier passing,
       DoubleSupplier passAngle,
-      BooleanSupplier aimingAtNote,
-      BooleanSupplier noteExists,
-      DoubleSupplier angleToNote,
-      DoubleSupplier angleToNoteSetpoint,
-      Drivetrain drivetrain,
-      PoseEstimation poseEstimation) {
+      Drivetrain drivetrain) {
 
     this.m_xSpeedSupplier = xSpeedSupplier;
     this.m_ySpeedSupplier = ySpeedSupplier;
@@ -75,14 +64,9 @@ public class DriveWithController extends Command {
     this.m_speakerAngle = speakerAngle;
     this.m_aimingAtAmp = aimingAtAmp;
     // this.m_ampAngle = ampAngle;
-    this.m_aimingAtNote = aimingAtNote;
-    this.m_noteExists = noteExists;
-    this.m_angleToNote = angleToNote;
-    this.m_angleToNoteSetpoint = angleToNoteSetpoint;
     // this.m_passAngle = passAngle;
     this.m_passing = passing;
 
-    // this.mPoseEstimation = poseEstimation;
     this.m_drivetrain = drivetrain;
 
     rotationOverrideController.enableContinuousInput(-180, 180);
@@ -125,19 +109,10 @@ public class DriveWithController extends Command {
 
     // final double ampAngle = m_ampAngle.getAsDouble();
 
-    final boolean aimingAtNote = m_aimingAtNote.getAsBoolean();
-
-    final boolean noteExists = m_noteExists.getAsBoolean();
-
-    final double angleToNote = m_angleToNote.getAsDouble();
-
-    final double angleToNoteSetpoint = m_angleToNoteSetpoint.getAsDouble();
-
     if (aimingAtSpeaker) {
       xSpeed*=.1;
       ySpeed*=.1;
       // double targetAngle = speakerAngle;
-      // double distance = mPoseEstimation.getDistanceToSpeaker();
       // targetAngle+= ySpeed*5*distance; 
       rot = -rotationOverrideController.calculate(m_drivetrain.getYawMod().getDegrees(), speakerAngle);
       SmartDashboard.putNumber("AngleError", -rotationOverrideController.getPositionError());
@@ -146,7 +121,6 @@ public class DriveWithController extends Command {
     if (aimingAtAmp) {
       rot = -rotationOverrideController.calculate(m_drivetrain.getYawMod().getDegrees(), 90);
 
-      // xSpeed = xOverrideController.calculate(mPoseEstimation.getCurrentPose().getX(), mPoseEstimation.getFieldConstants().getAmpPos().getX());
       // if (DriverStation.getAlliance().get() == DriverStation.Alliance.Blue)
       //   xSpeed *= -1;
       // ySpeed *= .4;
@@ -155,13 +129,6 @@ public class DriveWithController extends Command {
 
     if (passing) {
       //rot = -rotationOverrideController.calculate(m_drivetrain.getYawMod().getDegrees(), passAngle);
-    }
-
-    if (aimingAtNote) {
-      if (noteExists) {
-        rot = rotationOverrideController.calculate(angleToNote, angleToNoteSetpoint);
-      }
-      fieldRelative = false;
     }
 
     // Translation2d centerOfRotation = aimingAtSpeaker ? new Translation2d(-kPivotToRobot, 0) : new Translation2d();

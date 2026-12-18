@@ -33,7 +33,6 @@ import frc.robot.subsystems.NoteHandling.Intake.IntakeStates;
 import frc.robot.subsystems.NoteHandling.Pivot.PivotStates;
 import frc.robot.subsystems.NoteHandling.Shooter;
 import frc.robot.subsystems.NoteHandling.Shooter.ShooterStates;
-import frc.robot.subsystems.Vision.PoseEstimation;
 import frc.robot.subsystems.drive.Drivetrain;
 
 public class NoteHandlingCommandBuilder {
@@ -48,11 +47,6 @@ public class NoteHandlingCommandBuilder {
                                // new WaitCommand(.1).andThen(new WaitUntilCommand(()->feeder.getCurrent() > 23)).andThen(new StartEndCommand(()->operator.setRumble(RumbleType.kRightRumble, 0.75), ()->operator.setRumble(RumbleType.kRightRumble, 0))).andThen(new StartEndCommand(()->operator.setRumble(RumbleType.kRightRumble, 0.75), ()->operator.setRumble(RumbleType.kRightRumble, 0)))
 
                                 );
-        return command;
-    }
-
-    public static Command noteHaptics(WL_CommandXboxController m_driver, PoseEstimation mEstimation) {
-        Command command = new StartEndCommand(()->m_driver.setRumble(RumbleType.kLeftRumble, .0), ()->m_driver.setRumble(RumbleType.kLeftRumble, 0));
         return command;
     }
 
@@ -256,12 +250,6 @@ public class NoteHandlingCommandBuilder {
     //     return command.withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
     // }
 
-    public static Command autoSetGyro(Drivetrain m_drivetrain, PoseEstimation m_poseEstimation) {
-        // if (angle > 90) angle = 180 - angle;
-        // if (angle < -90) angle = -180 - angle; 
-        return new SequentialCommandGroup(new WaitCommand(.015), new InstantCommand(()-> m_drivetrain.setCustomYaw(m_poseEstimation.getAngleFromTags())));
-    }
-
     public static Command autoShooterOff(Pivot pivot, Shooter shooter, GeneralRoller feeder, GeneralRoller indexer, Intake intake) {
         Command command = new ParallelCommandGroup(
                         new InstantCommand(()->pivot.requestState(PivotStates.StateDown), pivot),
@@ -300,7 +288,7 @@ public class NoteHandlingCommandBuilder {
         return command;
     }
 
-    public static Command autoAmp(Drivetrain drivetrain, Pivot pivot, Shooter shooter, GeneralRoller feeder, GeneralRoller indexer, PoseEstimation poseEstimation) {
+    public static Command autoAmp(Drivetrain drivetrain, Pivot pivot, Shooter shooter, GeneralRoller feeder, GeneralRoller indexer) {
         Command command = new SequentialCommandGroup(
             new ParallelCommandGroup(
                 new RunCommand(()->pivot.requestState(PivotStates.StateAmp), pivot),

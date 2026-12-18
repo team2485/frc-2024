@@ -20,7 +20,6 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 // import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.filter.MedianFilter;
 
 public class Drivetrain extends SubsystemBase {
     public Pigeon2 gyro = new Pigeon2(Constants.Swerve.pigeonID, "Drive");
@@ -37,8 +36,6 @@ public class Drivetrain extends SubsystemBase {
     };
 
     public Pigeon2Configuration config = new Pigeon2Configuration();
-
-    private MedianFilter filter = new MedianFilter(5);
 
     public Drivetrain() {
         //gyro.configFactoryDefault();
@@ -173,7 +170,8 @@ public class Drivetrain extends SubsystemBase {
 
     
     public Rotation2d getYaw() {
-        return (Constants.Swerve.invertGyro) ? Rotation2d.fromDegrees(filter.calculate(360 - gyro.getYaw().refresh().getValueAsDouble())) : Rotation2d.fromDegrees(filter.calculate(gyro.getYaw().refresh().getValueAsDouble()));
+        double yaw = gyro.getYaw().refresh().getValueAsDouble();
+        return Rotation2d.fromDegrees(Constants.Swerve.invertGyro ? -yaw : yaw);
     }
 
     public Rotation2d getYawAbsolute() {
